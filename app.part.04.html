@@ -1,0 +1,139 @@
+  });
+  h += `<div style="height:140px"></div>`;
+  el.innerHTML = h;
+}
+
+function renderSections(secs, prefix) {
+  let h = '';
+  secs.forEach(sec => {
+    const cid = prefix+'_'+sec.key; const col = collapsed[cid];
+    h += `<div class="card"><div class="card-head" onclick="toggleSec('${cid}')"><div class="ch-left"><span class="card-title">${sec.label}</span><span class="badge ${sec.req?'badge-req':'badge-nice'}">${sec.req?'required':'nice'}</span></div><span style="font-size:11px;color:var(--muted)">${col?'▸':'▾'}</span></div>`;
+    if (!col) {
+      h += `<div class="card-body">`;
+      if (sec.sub) {
+        sec.sub.forEach(sub => {
+          h += `<div class="sub-label">${sub.label}</div><div class="token-row">`;
+          sub.tokens.forEach((t,i) => { h += `<span class="token ${t.c} ${t.on?'on':'off'}" onclick="toggleSecTok('${prefix}','${sec.key}','sub','${sub.label}',${i})">${t.l}</span>`; });
+          h += `</div>`;
+        });
+      } else if (sec.tokens) {
+        h += `<div class="token-row">`;
+        sec.tokens.forEach((t,i) => { h += `<span class="token ${t.c} ${t.on?'on':'off'}" onclick="toggleSecTok('${prefix}','${sec.key}','flat','',${i})">${t.l}</span>`; });
+        h += `</div>`;
+      }
+      h += `</div>`;
+    }
+    h += `</div>`;
+  });
+  return h;
+}
+
+function renderSaved(el) {
+  if (!saved.length) { el.innerHTML = `<div style="padding:2rem;color:var(--muted);font-size:13px;">No saved strings yet. Build a boolean and click Save.</div>`; return; }
+  let h = `<div class="card"><div>`;
+  saved.forEach((s,i) => {
+    h += `<div class="saved-item"><div><div class="saved-name">${s.name}</div><div class="saved-meta">${s.date}</div><div class="saved-preview">${s.text}</div></div><div style="display:flex;gap:5px;flex-shrink:0;margin-left:1rem;"><button class="sv-btn" onclick="cpDirect(${i})">Copy</button><button class="sv-btn del" onclick="delSaved(${i})">Delete</button></div></div>`;
+  });
+  h += `</div></div>`;
+  el.innerHTML = h;
+}
+
+// ══════════ TOGGLE HANDLERS ══════════
+function toggleTech(k) { selTechs.has(k)?selTechs.delete(k):selTechs.add(k); render(); updateSidebar(); buildOutput(); }
+function toggleAsset(k) { selAssets.has(k)?selAssets.delete(k):selAssets.add(k); render(); updateSidebar(); buildOutput(); }
+function toggleWf(k) { selWfs.has(k)?selWfs.delete(k):selWfs.add(k); render(); updateSidebar(); buildOutput(); }
+function toggleAssetTok(k,i) { ASSETS[k].tokens[i].on=!ASSETS[k].tokens[i].on; render(); buildOutput(); }
+function toggleWfTok(k,i) { WORKFLOWS[k].tokens[i].on=!WORKFLOWS[k].tokens[i].on; render(); buildOutput(); }
+function toggleSecTok(prefix,secKey,type,subLabel,idx) {
+  const sec = TECHS[prefix]?.sections.find(s=>s.key===secKey); if(!sec)return;
+  if(type==='sub'){const sub=sec.sub.find(s=>s.label===subLabel);if(sub)sub.tokens[idx].on=!sub.tokens[idx].on;}
+  else if(sec.tokens)sec.tokens[idx].on=!sec.tokens[idx].on;
+  render(); buildOutput();
+}
+function toggleSec(cid) { collapsed[cid]=!collapsed[cid]; render(); }
+
+// ══════════ BOOLEAN ══════════
+function getTermGroups() {
+  const parts = [];
+  selTechs.forEach(k => TECHS[k].sections.forEach(sec => {
+    let a = [];
+    if(sec.sub) sec.sub.forEach(sub => sub.tokens.filter(t=>t.on).forEach(t=>a.push(t.v)));
+    else if(sec.tokens) sec.tokens.filter(t=>t.on).forEach(t=>a.push(t.v));
+    if(a.length) parts.push(a);
+  }));
+  selAssets.forEach(k => { const a=ASSETS[k].tokens.filter(t=>t.on).map(t=>t.v); if(a.length)parts.push(a); });
+  selWfs.forEach(k => { const a=WORKFLOWS[k].tokens.filter(t=>t.on).map(t=>t.v); if(a.length)parts.push(a); });
+  return parts;
+}
+
+function buildOutput() {
+  const parts = getTermGroups();
+  const strs = parts.map(p => p.length===1?p[0]:'('+p.join(' OR ')+')');
+  const raw = strs.join('\nAND ');
+  const el = document.getElementById('out-text');
+  if (!raw) { el.textContent='Select terms across the three steps to build your boolean string.'; updateStats(0,0); return; }
+  el.innerHTML = raw.replace(/\nAND /g,'\n<span class="kw-and">AND </span>').replace(/ OR /g,' <span class="kw-or">OR</span> ');
+  updateStats(parts.reduce((a,p)=>a+p.length,0), parts.length);
+}
+
+function updateStats(terms, groups) {
+  document.getElementById('s-terms').textContent=terms;
+  document.getElementById('s-groups').textContent=groups;
+  document.getElementById('s-techs').textContent=selTechs.size;
+  document.getElementById('s-assets').textContent=selAssets.size;
+  document.getElementById('s-wfs').textContent=selWfs.size;
+}
+
+function updateSidebar() {
+  document.getElementById('ssub-1').textContent = selTechs.size?[...selTechs].map(k=>TECHS[k].name).join(', '):'Pick tech stack(s)';
+  document.getElementById('ssub-2').textContent = selAssets.size?[...selAssets].map(k=>ASSETS[k].name).join(', '):'Pick asset class(es)';
+  document.getElementById('ssub-3').textContent = selWfs.size?[...selWfs].map(k=>WORKFLOWS[k].name).join(', '):'Pick workflow(s)';
+  document.getElementById('sum-techs').innerHTML = [...selTechs].map(k=>`<span class="chip ${TECHS[k].cc}">${TECHS[k].name}</span>`).join('')||'<span style="font-size:10px;color:var(--muted)">None selected</span>';
+  document.getElementById('sum-assets').innerHTML = [...selAssets].map(k=>`<span class="chip asset">${ASSETS[k].name}</span>`).join('');
+  document.getElementById('sum-wfs').innerHTML = [...selWfs].map(k=>`<span class="chip wf">${WORKFLOWS[k].name}</span>`).join('');
+}
+
+// ══════════ ACTIONS ══════════
+function getRaw() { return getTermGroups().map(p=>p.length===1?p[0]:'('+p.join(' OR ')+')'). join(' AND '); }
+function copyBool() { const t=getRaw(); if(!t){flash('Nothing to copy');return;} navigator.clipboard.writeText(t).then(()=>flash('Copied!')); }
+function clearAll() {
+  selTechs.clear(); selTechs.add('java'); selAssets.clear(); selWfs.clear();
+  Object.keys(TECHS).forEach(k=>TECHS[k].sections.forEach(sec=>{
+    (sec.sub||[]).forEach(sub=>(sub.tokens||[]).forEach(t=>t.on=false));
+    (sec.tokens||[]).forEach(t=>t.on=false);
+  }));
+  // restore java defaults
+  const J=TECHS.java.sections;
+  J.find(s=>s.key==='lang').tokens[0].on=true;
+  J.find(s=>s.key==='fw').tokens[0].on=true; J.find(s=>s.key==='fw').tokens[3].on=true;
+  const c=J.find(s=>s.key==='conc');
+  c.sub[0].tokens[0].on=true;c.sub[0].tokens[1].on=true;c.sub[0].tokens[4].on=true;
+  c.sub[3].tokens[0].on=true;c.sub[3].tokens[1].on=true;
+  const g=J.find(s=>s.key==='gc');
+  g.sub[0].tokens[0].on=true;g.sub[0].tokens[1].on=true;g.sub[0].tokens[3].on=true;
+  g.sub[1].tokens[0].on=true;g.sub[2].tokens[0].on=true;
+  J.find(s=>s.key==='msg').sub[0].tokens[0].on=true;
+  const p=J.find(s=>s.key==='perf');p.tokens[0].on=true;p.tokens[1].on=true;p.tokens[2].on=true;
+  J.find(s=>s.key==='title').tokens[0].on=true;J.find(s=>s.key==='title').tokens[1].on=true;J.find(s=>s.key==='title').tokens[2].on=true;
+  goStep(1);
+}
+function openSave() { document.getElementById('modal').classList.add('open'); document.getElementById('save-name').value=''; document.getElementById('save-name').focus(); }
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function doSave() {
+  const name=document.getElementById('save-name').value.trim()||'Untitled';
+  const text=getRaw(); if(!text){flash('Nothing to save');closeModal();return;}
+  saved.unshift({name,text,date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'2-digit'})});
+  try{localStorage.setItem('bb2_saved',JSON.stringify(saved));}catch(e){}
+  closeModal(); flash('Saved!');
+}
+function cpDirect(i){navigator.clipboard.writeText(saved[i].text).then(()=>flash('Copied'));}
+function delSaved(i){if(!confirm('Delete?'))return;saved.splice(i,1);try{localStorage.setItem('bb2_saved',JSON.stringify(saved));}catch(e){}render();}
+function flash(msg){const e=document.getElementById('flash');e.textContent=msg;e.classList.add('show');setTimeout(()=>e.classList.remove('show'),2200);}
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='c'&&document.activeElement.tagName!=='INPUT')copyBool();if(e.key==='Escape')closeModal();});
+document.getElementById('modal').addEventListener('click',e=>{if(e.target===document.getElementById('modal'))closeModal();});
+document.getElementById('save-name').addEventListener('keydown',e=>{if(e.key==='Enter')doSave();});
+
+goStep(1);
+</script>
+</body>
+</html>
