@@ -1,0 +1,170 @@
+      ]},
+      {key:'perf',label:'Render Performance',req:true,tokens:[
+        {l:'render performance',v:'"render performance"',on:true,c:'t-perf'},{l:'low latency',v:'"low latency"',on:true,c:'t-perf'},{l:'virtualisation',v:'virtualisation',on:false,c:'t-perf'},{l:'virtualization',v:'virtualization',on:false,c:'t-perf'},{l:'memoization',v:'memoization',on:false,c:'t-perf'},{l:'render lifecycle',v:'"render lifecycle"',on:false,c:'t-perf'},
+      ]},
+      {key:'title',label:'Job Title',req:false,tokens:[
+        {l:'UI Developer',v:'"UI Developer"',on:true,c:'t-neutral'},{l:'UI Engineer',v:'"UI Engineer"',on:true,c:'t-neutral'},{l:'Frontend Developer',v:'"Frontend Developer"',on:true,c:'t-neutral'},{l:'Front End Developer',v:'"Front End Developer"',on:true,c:'t-neutral'},{l:'Front-End Developer',v:'"Front-End Developer"',on:true,c:'t-neutral'},{l:'Frontend Engineer',v:'"Frontend Engineer"',on:false,c:'t-neutral'},{l:'Front End Engineer',v:'"Front End Engineer"',on:false,c:'t-neutral'},{l:'Front-End Engineer',v:'"Front-End Engineer"',on:false,c:'t-neutral'},{l:'FE Developer',v:'"FE Developer"',on:false,c:'t-neutral'},
+      ]},
+    ]
+  },
+};
+
+const ASSETS = {
+  equities:{name:'Equities',dot:'#facc15',desc:'Cash equities, DMA, program trading, dark pools',tokens:[
+    {l:'equities',v:'equities',on:true},{l:'cash equities',v:'"cash equities"',on:true},{l:'equity trading',v:'"equity trading"',on:false},{l:'equity derivatives',v:'"equity derivatives"',on:false},{l:'program trading',v:'"program trading"',on:false},{l:'DMA',v:'DMA',on:false},{l:'dark pool',v:'"dark pool"',on:false},{l:'ATS',v:'ATS',on:false},{l:'MTF',v:'MTF',on:false},{l:'prime brokerage',v:'"prime brokerage"',on:false},{l:'stock lending',v:'"stock lending"',on:false},
+  ]},
+  efx:{name:'eFX',dot:'#4fffb0',desc:'Spot, forwards, NDF, options, algo FX, aggregation',tokens:[
+    {l:'FX',v:'FX',on:true},{l:'eFX',v:'eFX',on:true},{l:'foreign exchange',v:'"foreign exchange"',on:false},{l:'spot FX',v:'"spot FX"',on:false},{l:'FX forwards',v:'"FX forwards"',on:false},{l:'FX options',v:'"FX options"',on:false},{l:'NDF',v:'NDF',on:false},{l:'FX swaps',v:'"FX swaps"',on:false},{l:'algo FX',v:'"algo FX"',on:false},{l:'currency',v:'currency',on:false},
+  ]},
+  fi:{name:'Fixed Income',dot:'#38bdf8',desc:'Rates, credit, bonds, repo, IRS, CDS, securitisation',tokens:[
+    {l:'fixed income',v:'"fixed income"',on:true},{l:'rates',v:'rates',on:true},{l:'credit',v:'credit',on:false},{l:'bonds',v:'bonds',on:false},{l:'government bonds',v:'"government bonds"',on:false},{l:'treasuries',v:'treasuries',on:false},{l:'gilts',v:'gilts',on:false},{l:'repo',v:'repo',on:false},{l:'ABS',v:'ABS',on:false},{l:'MBS',v:'MBS',on:false},{l:'interest rate swaps',v:'"interest rate swaps"',on:false},{l:'IRS',v:'IRS',on:false},{l:'CDS',v:'CDS',on:false},{l:'securitisation',v:'securitisation',on:false},{l:'covered bonds',v:'"covered bonds"',on:false},
+  ]},
+  commodities:{name:'Commodities',dot:'#fb923c',desc:'Energy, metals, agri, carbon, CTRM, ETRM',tokens:[
+    {l:'commodities',v:'commodities',on:true},{l:'energy',v:'energy',on:false},{l:'crude oil',v:'"crude oil"',on:false},{l:'natural gas',v:'"natural gas"',on:false},{l:'LNG',v:'LNG',on:false},{l:'power trading',v:'"power trading"',on:false},{l:'metals',v:'metals',on:false},{l:'precious metals',v:'"precious metals"',on:false},{l:'base metals',v:'"base metals"',on:false},{l:'agriculture',v:'agriculture',on:false},{l:'soft commodities',v:'"soft commodities"',on:false},{l:'carbon trading',v:'"carbon trading"',on:false},{l:'emissions',v:'emissions',on:false},{l:'CTRM',v:'CTRM',on:false},{l:'ETRM',v:'ETRM',on:false},
+  ]},
+  crypto:{name:'Crypto / DeFi',dot:'#a78bfa',desc:'Digital assets, blockchain, CEX/DEX, DeFi protocols',tokens:[
+    {l:'cryptocurrency',v:'cryptocurrency',on:true},{l:'crypto',v:'crypto',on:true},{l:'digital assets',v:'"digital assets"',on:true},{l:'blockchain',v:'blockchain',on:false},{l:'DeFi',v:'DeFi',on:false},{l:'web3',v:'web3',on:false},{l:'smart contracts',v:'"smart contracts"',on:false},{l:'tokenisation',v:'tokenisation',on:false},{l:'stablecoins',v:'stablecoins',on:false},{l:'Ethereum',v:'Ethereum',on:false},{l:'Solana',v:'Solana',on:false},{l:'CEX',v:'CEX',on:false},{l:'DEX',v:'DEX',on:false},{l:'AMM',v:'AMM',on:false},
+  ]},
+  derivatives:{name:'Derivatives',dot:'#f472b6',desc:'Options, futures, swaps, exotics, vol surface',tokens:[
+    {l:'derivatives',v:'derivatives',on:true},{l:'options',v:'options',on:false},{l:'futures',v:'futures',on:false},{l:'swaps',v:'swaps',on:false},{l:'OTC derivatives',v:'"OTC derivatives"',on:false},{l:'listed derivatives',v:'"listed derivatives"',on:false},{l:'structured products',v:'"structured products"',on:false},{l:'exotics',v:'exotics',on:false},{l:'vol surface',v:'"vol surface"',on:false},{l:'volatility',v:'volatility',on:false},{l:'variance swaps',v:'"variance swaps"',on:false},
+  ]},
+  rates:{name:'Rates / IRD',dot:'#67e8f9',desc:'Interest rate derivatives, swaptions, yield curve, SOFR',tokens:[
+    {l:'interest rate',v:'"interest rate"',on:true},{l:'IRD',v:'IRD',on:true},{l:'swap',v:'swap',on:false},{l:'swaption',v:'swaption',on:false},{l:'yield curve',v:'"yield curve"',on:false},{l:'curve building',v:'"curve building"',on:false},{l:'SOFR',v:'SOFR',on:false},{l:'IBOR',v:'IBOR',on:false},{l:'RFR',v:'RFR',on:false},
+  ]},
+  credit:{name:'Credit',dot:'#f87171',desc:'Credit derivatives, CDS, CLO, structured credit',tokens:[
+    {l:'credit',v:'credit',on:true},{l:'credit derivatives',v:'"credit derivatives"',on:false},{l:'CDS',v:'CDS',on:false},{l:'CDX',v:'CDX',on:false},{l:'CLO',v:'CLO',on:false},{l:'structured credit',v:'"structured credit"',on:false},{l:'total return swap',v:'"total return swap"',on:false},
+  ]},
+};
+
+const WORKFLOWS = {
+  pricing:{name:'Pricing / Quoting',dot:'#fbbf24',desc:'Price engines, streaming quotes, model calibration',tokens:[
+    {l:'pricing engine',v:'"pricing engine"',on:true},{l:'price engine',v:'"price engine"',on:false},{l:'quote engine',v:'"quote engine"',on:false},{l:'streaming quotes',v:'"streaming quotes"',on:false},{l:'price streaming',v:'"price streaming"',on:false},{l:'indicative pricing',v:'"indicative pricing"',on:false},{l:'executable prices',v:'"executable prices"',on:false},{l:'spread management',v:'"spread management"',on:false},{l:'model calibration',v:'"model calibration"',on:false},{l:'market data',v:'"market data"',on:true},{l:'vol model',v:'"vol model"',on:false},{l:'yield curve',v:'"yield curve"',on:false},{l:'mid-price',v:'"mid-price"',on:false},{l:'tick-to-trade',v:'"tick-to-trade"',on:false},
+  ]},
+  rfq:{name:'RFQ / OMS',dot:'#fbbf24',desc:'Request for quote, order management, auto-quoting',tokens:[
+    {l:'RFQ',v:'RFQ',on:true},{l:'request for quote',v:'"request for quote"',on:false},{l:'OMS',v:'OMS',on:true},{l:'order management',v:'"order management"',on:false},{l:'EMS',v:'EMS',on:false},{l:'order routing',v:'"order routing"',on:false},{l:'order book',v:'"order book"',on:false},{l:'trade lifecycle',v:'"trade lifecycle"',on:false},{l:'auto-quoting',v:'"auto-quoting"',on:false},{l:'RFS',v:'RFS',on:false},{l:'workflow automation',v:'"workflow automation"',on:false},{l:'FIX',v:'FIX',on:false},{l:'QuickFIX',v:'QuickFIX',on:false},
+  ]},
+  risk:{name:'Risk / PnL',dot:'#fbbf24',desc:'Market risk, credit risk, real-time PnL, VaR, regulatory',tokens:[
+    {l:'risk management',v:'"risk management"',on:true},{l:'market risk',v:'"market risk"',on:true},{l:'credit risk',v:'"credit risk"',on:false},{l:'PnL',v:'PnL',on:true},{l:'P&L',v:'"P&L"',on:false},{l:'real-time risk',v:'"real-time risk"',on:false},{l:'VaR',v:'VaR',on:false},{l:'Greeks',v:'Greeks',on:false},{l:'delta hedging',v:'"delta hedging"',on:false},{l:'stress testing',v:'"stress testing"',on:false},{l:'exposure',v:'exposure',on:false},{l:'counterparty risk',v:'"counterparty risk"',on:false},{l:'margining',v:'margining',on:false},{l:'FRTB',v:'FRTB',on:false},{l:'MiFID II',v:'"MiFID II"',on:false},{l:'EMIR',v:'EMIR',on:false},
+  ]},
+  execution:{name:'Execution / SOR',dot:'#fbbf24',desc:'Smart order routing, algo execution, DMA, TCA',tokens:[
+    {l:'execution',v:'execution',on:true},{l:'smart order routing',v:'"smart order routing"',on:true},{l:'SOR',v:'SOR',on:false},{l:'algo execution',v:'"algo execution"',on:false},{l:'algorithmic trading',v:'"algorithmic trading"',on:false},{l:'VWAP',v:'VWAP',on:false},{l:'TWAP',v:'TWAP',on:false},{l:'implementation shortfall',v:'"implementation shortfall"',on:false},{l:'TCA',v:'TCA',on:false},{l:'DMA',v:'DMA',on:false},{l:'co-location',v:'"co-location"',on:false},{l:'exchange connectivity',v:'"exchange connectivity"',on:false},{l:'market access',v:'"market access"',on:false},
+  ]},
+  post:{name:'Post-Trade',dot:'#fbbf24',desc:'Clearing, settlement, reconciliation, regulatory reporting',tokens:[
+    {l:'post-trade',v:'"post-trade"',on:true},{l:'clearing',v:'clearing',on:true},{l:'settlement',v:'settlement',on:true},{l:'reconciliation',v:'reconciliation',on:false},{l:'confirmation',v:'confirmation',on:false},{l:'trade capture',v:'"trade capture"',on:false},{l:'CCP',v:'CCP',on:false},{l:'DTCC',v:'DTCC',on:false},{l:'SWIFT',v:'SWIFT',on:false},{l:'Euroclear',v:'Euroclear',on:false},{l:'T+1',v:'"T+1"',on:false},{l:'T+2',v:'"T+2"',on:false},{l:'fails management',v:'"fails management"',on:false},{l:'regulatory reporting',v:'"regulatory reporting"',on:false},{l:'SFTR',v:'SFTR',on:false},
+  ]},
+  marketmaking:{name:'Market Making',dot:'#fbbf24',desc:'Two-way pricing, inventory, hedging, internalisation',tokens:[
+    {l:'market making',v:'"market making"',on:true},{l:'market maker',v:'"market maker"',on:false},{l:'two-way pricing',v:'"two-way pricing"',on:false},{l:'inventory management',v:'"inventory management"',on:false},{l:'hedging',v:'hedging',on:false},{l:'internalisation',v:'internalisation',on:false},{l:'internalization',v:'internalization',on:false},{l:'last look',v:'"last look"',on:false},{l:'liquidity provision',v:'"liquidity provision"',on:false},{l:'bid-offer spread',v:'"bid-offer spread"',on:false},
+  ]},
+  aggregation:{name:'Aggregation / Liquidity',dot:'#fbbf24',desc:'Price aggregation, venue connectivity, best execution',tokens:[
+    {l:'aggregation',v:'aggregation',on:true},{l:'liquidity aggregation',v:'"liquidity aggregation"',on:true},{l:'venue connectivity',v:'"venue connectivity"',on:false},{l:'liquidity management',v:'"liquidity management"',on:false},{l:'best execution',v:'"best execution"',on:false},{l:'liquidity pool',v:'"liquidity pool"',on:false},{l:'dark liquidity',v:'"dark liquidity"',on:false},
+  ]},
+};
+
+// ══════════ STATE ══════════
+let step = 1;
+let strictness = 'tight';
+let collapsed = {};
+let selTechs = new Set(['java']);
+let selAssets = new Set();
+let selWfs = new Set();
+let saved = (() => { try { return JSON.parse(localStorage.getItem('bb2_saved')||'[]'); } catch(e){ return []; } })();
+
+// ══════════ NAVIGATION ══════════
+function goStep(s) {
+  step = s;
+  const steps = [1,2,3,'saved'];
+  steps.forEach(n => {
+    const tab = document.getElementById('tab-' + n);
+    const pill = document.getElementById('spill-' + n);
+    if (tab) tab.classList.toggle('active', n===s);
+    if (pill) pill.classList.toggle('active', n===s);
+    if (pill) pill.classList.remove('done');
+  });
+  [1,2,3].forEach(n => {
+    const pill = document.getElementById('spill-' + n);
+    const tab = document.getElementById('tab-' + n);
+    const done = (n===1 && selTechs.size>0 && s!==1) || (n===2 && selAssets.size>0 && s!==2) || (n===3 && selWfs.size>0 && s!==3);
+    if (pill && n!==s) pill.classList.toggle('done', done);
+    if (tab && n!==s) tab.classList.toggle('done', done);
+  });
+  const heads = {
+    1:['Step 1 — Choose Technology','Select one or more tech stacks. Refine individual terms in the cards below.'],
+    2:['Step 2 — Choose Asset Class','Select the asset class(es) for this search. Toggle specific terms in the detail cards.'],
+    3:['Step 3 — eTrading Workflow','Select the workflow stage(s) relevant to the role.'],
+    saved:['Saved Boolean Strings','Your saved searches.'],
+  };
+  const h = heads[s]||heads[1];
+  document.getElementById('ptitle').textContent = h[0];
+  document.getElementById('psub').textContent = h[1];
+  render(); updateSidebar(); buildOutput();
+}
+
+function setStr(s) {
+  strictness = s;
+  document.querySelectorAll('.str-btn').forEach(b => {
+    b.classList.toggle('active', b.textContent.trim().toLowerCase()===s);
+  });
+  if (s==='broad') {
+    selTechs.forEach(k => TECHS[k].sections.forEach(sec => {
+      (sec.sub||[]).forEach(sub => (sub.tokens||[]).forEach(t => t.on=true));
+      (sec.tokens||[]).forEach(t => t.on=true);
+    }));
+    selAssets.forEach(k => ASSETS[k].tokens.forEach(t => t.on=true));
+    selWfs.forEach(k => WORKFLOWS[k].tokens.forEach(t => t.on=true));
+  }
+  render(); buildOutput();
+}
+
+// ══════════ RENDER ══════════
+function render() {
+  const el = document.getElementById('content');
+  if (step==='saved') { renderSaved(el); return; }
+  if (step===1) { renderStep1(el); return; }
+  if (step===2) { renderStep2(el); return; }
+  if (step===3) { renderStep3(el); return; }
+}
+
+function renderStep1(el) {
+  let h = '<div class="pick-grid">';
+  Object.keys(TECHS).forEach(k => {
+    const t = TECHS[k]; const sel = selTechs.has(k);
+    h += `<div class="pick-card ${sel?'selected':''}" onclick="toggleTech('${k}')"><div class="pick-dot" style="background:${t.dot}"></div><div class="pick-name">${t.name}</div><div class="pick-desc">${t.desc}</div></div>`;
+  });
+  h += '</div>';
+  selTechs.forEach(k => {
+    h += `<div class="section-head-label" style="color:${TECHS[k].dot}">${TECHS[k].name} — Term Detail</div>`;
+    h += renderSections(TECHS[k].sections, k);
+  });
+  h += `<div class="next-row"><button class="next-btn" onclick="goStep(2)">Next: Asset Class →</button></div><div style="height:140px"></div>`;
+  el.innerHTML = h;
+}
+
+function renderStep2(el) {
+  let h = '<div class="pick-grid">';
+  Object.keys(ASSETS).forEach(k => {
+    const a = ASSETS[k]; const sel = selAssets.has(k);
+    h += `<div class="pick-card ${sel?'selected':''}" onclick="toggleAsset('${k}')"><div class="pick-dot" style="background:${a.dot}"></div><div class="pick-name">${a.name}</div><div class="pick-desc">${a.desc}</div></div>`;
+  });
+  h += '</div>';
+  selAssets.forEach(k => {
+    const a = ASSETS[k];
+    h += `<div class="card"><div class="card-head"><div class="ch-left"><span class="card-title">${a.name}</span><span class="badge badge-req">asset terms</span></div></div><div class="card-body"><div class="token-row">`;
+    a.tokens.forEach((t,i) => { h += `<span class="token t-domain ${t.on?'on':'off'}" onclick="toggleAssetTok('${k}',${i})">${t.l}</span>`; });
+    h += `</div></div></div>`;
+  });
+  h += `<div class="next-row"><button class="next-btn" onclick="goStep(3)">Next: Workflow →</button></div><div style="height:140px"></div>`;
+  el.innerHTML = h;
+}
+
+function renderStep3(el) {
+  let h = '<div class="pick-grid">';
+  Object.keys(WORKFLOWS).forEach(k => {
+    const w = WORKFLOWS[k]; const sel = selWfs.has(k);
+    h += `<div class="pick-card ${sel?'selected':''}" onclick="toggleWf('${k}')"><div class="pick-dot" style="background:${w.dot}"></div><div class="pick-name">${w.name}</div><div class="pick-desc">${w.desc}</div></div>`;
+  });
+  h += '</div>';
+  selWfs.forEach(k => {
+    const w = WORKFLOWS[k];
+    h += `<div class="card"><div class="card-head"><div class="ch-left"><span class="card-title">${w.name}</span><span class="badge badge-req">workflow terms</span></div></div><div class="card-body"><div class="token-row">`;
+    w.tokens.forEach((t,i) => { h += `<span class="token t-wf ${t.on?'on':'off'}" onclick="toggleWfTok('${k}',${i})">${t.l}</span>`; });
+    h += `</div></div></div>`;
