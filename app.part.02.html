@@ -1,0 +1,170 @@
+  </div>
+</nav>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="topbar">
+    <div><div class="page-title" id="ptitle">Step 1 — Choose Technology</div><div class="page-sub" id="psub">Select one or more tech stacks, then refine individual terms below.</div></div>
+    <div class="str-row">
+      <button class="str-btn active" onclick="setStr('tight')">Tight</button>
+      <button class="str-btn" onclick="setStr('balanced')">Balanced</button>
+      <button class="str-btn" onclick="setStr('broad')">Broad</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <div class="tab active" id="tab-1" onclick="goStep(1)"><div class="tab-n">1</div>Technology</div>
+    <div class="tab" id="tab-2" onclick="goStep(2)"><div class="tab-n">2</div>Asset Class</div>
+    <div class="tab" id="tab-3" onclick="goStep(3)"><div class="tab-n">3</div>eTrading Workflow</div>
+    <div class="tab" id="tab-saved" onclick="goStep('saved')" style="margin-left:auto;"><div class="tab-n">📋</div>Saved</div>
+  </div>
+  <div class="stats-bar">
+    <span>Terms: <span class="sn" id="s-terms">0</span></span>
+    <span>Groups: <span class="sn" id="s-groups">0</span></span>
+    <span>Techs: <span class="sn" id="s-techs">0</span></span>
+    <span>Assets: <span class="sn" id="s-assets">0</span></span>
+    <span>Workflows: <span class="sn" id="s-wfs">0</span></span>
+  </div>
+  <div class="content" id="content"></div>
+</div>
+</div>
+
+<!-- OUTPUT FOOTER -->
+<div class="output-footer">
+  <div class="out-inner">
+    <div class="out-bar">
+      <div class="out-label">⬡ Generated Boolean</div>
+      <div class="btn-row">
+        <button class="ab" onclick="clearAll()">✕ Clear</button>
+        <button class="ab" onclick="openSave()">↳ Save</button>
+        <button class="ab primary" onclick="copyBool()">⎘ Copy</button>
+      </div>
+    </div>
+    <div class="out-text" id="out-text">Select terms across the three steps to build your boolean string.</div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-title">Save Boolean String</div>
+    <input type="text" id="save-name" placeholder="e.g. Java ZeroGC — eFX Pricing" />
+    <div class="modal-btns">
+      <button class="ab" onclick="closeModal()">Cancel</button>
+      <button class="ab primary" onclick="doSave()">Save</button>
+    </div>
+  </div>
+</div>
+<div class="flash" id="flash"></div>
+
+<script>
+// ══════════ DATA ══════════
+
+const TECHS = {
+  java:{name:'Core Java',dot:'#fb923c',cc:'java',desc:'Spring, Netty, ZeroGC, low-latency JVM, messaging, concurrency',
+    sections:[
+      {key:'lang',label:'Language & Version',req:true,tokens:[
+        {l:'Java',v:'"Java"',on:true,c:'t-java'},{l:'Java 11',v:'"Java 11"',on:false,c:'t-java'},{l:'Java 17',v:'"Java 17"',on:false,c:'t-java'},{l:'Java 21',v:'"Java 21"',on:false,c:'t-java'},{l:'JVM',v:'JVM',on:false,c:'t-java'},{l:'JDK',v:'JDK',on:false,c:'t-java'},{l:'OpenJDK',v:'OpenJDK',on:false,c:'t-java'},{l:'GraalVM',v:'GraalVM',on:false,c:'t-java'},
+      ]},
+      {key:'fw',label:'Frameworks & Runtimes',req:true,tokens:[
+        {l:'Spring Boot',v:'"Spring Boot"',on:true,c:'t-java'},{l:'Spring',v:'Spring',on:false,c:'t-java'},{l:'Spring WebFlux',v:'"Spring WebFlux"',on:false,c:'t-java'},{l:'Netty',v:'Netty',on:true,c:'t-java'},{l:'Vert.x',v:'"Vert.x"',on:false,c:'t-java'},{l:'Micronaut',v:'Micronaut',on:false,c:'t-java'},{l:'Quarkus',v:'Quarkus',on:false,c:'t-java'},{l:'Akka',v:'Akka',on:false,c:'t-java'},{l:'Chronicle',v:'Chronicle',on:false,c:'t-java'},{l:'Aeron',v:'Aeron',on:false,c:'t-java'},
+      ]},
+      {key:'conc',label:'Concurrency & Threading',req:true,sub:[
+        {label:'Threading model',tokens:[
+          {l:'multithreading',v:'multithreading',on:true,c:'t-thread'},{l:'multi-threaded',v:'"multi-threaded"',on:true,c:'t-thread'},{l:'single-threaded',v:'"single-threaded"',on:false,c:'t-thread'},{l:'thread-safe',v:'"thread-safe"',on:false,c:'t-thread'},{l:'lock-free',v:'"lock-free"',on:true,c:'t-thread'},{l:'wait-free',v:'"wait-free"',on:false,c:'t-thread'},{l:'non-blocking',v:'"non-blocking"',on:false,c:'t-thread'},{l:'concurrent',v:'concurrent',on:false,c:'t-thread'},
+        ]},
+        {label:'Java concurrency APIs',tokens:[
+          {l:'ExecutorService',v:'ExecutorService',on:false,c:'t-thread'},{l:'CompletableFuture',v:'CompletableFuture',on:false,c:'t-thread'},{l:'ForkJoinPool',v:'ForkJoinPool',on:false,c:'t-thread'},{l:'CountDownLatch',v:'CountDownLatch',on:false,c:'t-thread'},{l:'ReentrantLock',v:'ReentrantLock',on:false,c:'t-thread'},{l:'StampedLock',v:'StampedLock',on:false,c:'t-thread'},{l:'java.util.concurrent',v:'"java.util.concurrent"',on:false,c:'t-thread'},
+        ]},
+        {label:'Modern concurrency',tokens:[
+          {l:'virtual threads',v:'"virtual threads"',on:false,c:'t-thread'},{l:'Project Loom',v:'"Project Loom"',on:false,c:'t-thread'},{l:'structured concurrency',v:'"structured concurrency"',on:false,c:'t-thread'},{l:'reactive',v:'reactive',on:false,c:'t-thread'},{l:'Project Reactor',v:'"Project Reactor"',on:false,c:'t-thread'},{l:'RxJava',v:'RxJava',on:false,c:'t-thread'},{l:'Mutiny',v:'Mutiny',on:false,c:'t-thread'},
+        ]},
+        {label:'Sequencing & ordering',tokens:[
+          {l:'sequencer',v:'sequencer',on:true,c:'t-thread'},{l:'LMAX Disruptor',v:'"LMAX Disruptor"',on:true,c:'t-thread'},{l:'ring buffer',v:'"ring buffer"',on:false,c:'t-thread'},{l:'event-driven',v:'"event-driven"',on:false,c:'t-thread'},{l:'event sourcing',v:'"event sourcing"',on:false,c:'t-thread'},{l:'busy-spin',v:'"busy-spin"',on:false,c:'t-thread'},{l:'spin-wait',v:'"spin-wait"',on:false,c:'t-thread'},{l:'mechanical sympathy',v:'"mechanical sympathy"',on:false,c:'t-thread'},
+        ]},
+      ]},
+      {key:'gc',label:'GC & Memory — Zero GC / Low GC',req:true,sub:[
+        {label:'Zero GC & garbage-free',tokens:[
+          {l:'ZeroGC',v:'ZeroGC',on:true,c:'t-gc'},{l:'Zero GC',v:'"Zero GC"',on:true,c:'t-gc'},{l:'zero garbage',v:'"zero garbage"',on:false,c:'t-gc'},{l:'GC-free',v:'"GC-free"',on:true,c:'t-gc'},{l:'garbage-free',v:'"garbage-free"',on:false,c:'t-gc'},{l:'allocation-free',v:'"allocation-free"',on:false,c:'t-gc'},{l:'zero allocation',v:'"zero allocation"',on:false,c:'t-gc'},{l:'object pooling',v:'"object pooling"',on:false,c:'t-gc'},{l:'flyweight pattern',v:'"flyweight pattern"',on:false,c:'t-gc'},
+        ]},
+        {label:'GC algorithms & pauses',tokens:[
+          {l:'GC tuning',v:'"GC tuning"',on:true,c:'t-gc'},{l:'GC pressure',v:'"GC pressure"',on:false,c:'t-gc'},{l:'GC pause',v:'"GC pause"',on:false,c:'t-gc'},{l:'stop-the-world',v:'"stop-the-world"',on:false,c:'t-gc'},{l:'ZGC',v:'ZGC',on:false,c:'t-gc'},{l:'Shenandoah',v:'Shenandoah',on:false,c:'t-gc'},{l:'G1GC',v:'G1GC',on:false,c:'t-gc'},{l:'Epsilon GC',v:'"Epsilon GC"',on:false,c:'t-gc'},{l:'GC log',v:'"GC log"',on:false,c:'t-gc'},
+        ]},
+        {label:'Off-heap & direct memory',tokens:[
+          {l:'off-heap',v:'"off-heap"',on:true,c:'t-gc'},{l:'direct memory',v:'"direct memory"',on:false,c:'t-gc'},{l:'ByteBuffer',v:'ByteBuffer',on:false,c:'t-gc'},{l:'memory-mapped',v:'"memory-mapped"',on:false,c:'t-gc'},{l:'memory pool',v:'"memory pool"',on:false,c:'t-gc'},{l:'heap allocation',v:'"heap allocation"',on:false,c:'t-gc'},{l:'native memory',v:'"native memory"',on:false,c:'t-gc'},{l:'Unsafe',v:'"sun.misc.Unsafe"',on:false,c:'t-gc'},
+        ]},
+        {label:'Low-GC libraries',tokens:[
+          {l:'Chronicle Queue',v:'"Chronicle Queue"',on:false,c:'t-gc'},{l:'Chronicle Map',v:'"Chronicle Map"',on:false,c:'t-gc'},{l:'Chronicle Wire',v:'"Chronicle Wire"',on:false,c:'t-gc'},{l:'Agrona',v:'Agrona',on:false,c:'t-gc'},{l:'JCTools',v:'JCTools',on:false,c:'t-gc'},{l:'SBE',v:'SBE',on:false,c:'t-gc'},{l:'Simple Binary Encoding',v:'"Simple Binary Encoding"',on:false,c:'t-gc'},{l:'OpenHFT',v:'OpenHFT',on:false,c:'t-gc'},{l:'Real Logic',v:'"Real Logic"',on:false,c:'t-gc'},
+        ]},
+      ]},
+      {key:'msg',label:'Messaging & Brokers',req:true,sub:[
+        {label:'Brokers',tokens:[
+          {l:'Kafka',v:'Kafka',on:true,c:'t-msg'},{l:'Solace',v:'Solace',on:false,c:'t-msg'},{l:'IBM MQ',v:'"IBM MQ"',on:false,c:'t-msg'},{l:'RabbitMQ',v:'RabbitMQ',on:false,c:'t-msg'},{l:'ActiveMQ',v:'ActiveMQ',on:false,c:'t-msg'},{l:'TIBCO EMS',v:'"TIBCO EMS"',on:false,c:'t-msg'},{l:'TIBCO RV',v:'"TIBCO RV"',on:false,c:'t-msg'},{l:'Aeron',v:'Aeron',on:false,c:'t-msg'},{l:'Chronicle Queue',v:'"Chronicle Queue"',on:false,c:'t-msg'},{l:'Pulsar',v:'Pulsar',on:false,c:'t-msg'},{l:'ZeroMQ',v:'ZeroMQ',on:false,c:'t-msg'},{l:'NATS',v:'NATS',on:false,c:'t-msg'},
+        ]},
+        {label:'Protocols & patterns',tokens:[
+          {l:'FIX',v:'FIX',on:false,c:'t-msg'},{l:'FIX protocol',v:'"FIX protocol"',on:false,c:'t-msg'},{l:'AMQP',v:'AMQP',on:false,c:'t-msg'},{l:'STOMP',v:'STOMP',on:false,c:'t-msg'},{l:'MQTT',v:'MQTT',on:false,c:'t-msg'},{l:'pub/sub',v:'"pub/sub"',on:false,c:'t-msg'},{l:'event streaming',v:'"event streaming"',on:false,c:'t-msg'},{l:'message queue',v:'"message queue"',on:false,c:'t-msg'},{l:'multicast',v:'multicast',on:false,c:'t-msg'},{l:'UDP',v:'UDP',on:false,c:'t-msg'},
+        ]},
+      ]},
+      {key:'perf',label:'Performance & Low Latency',req:true,tokens:[
+        {l:'low latency',v:'"low latency"',on:true,c:'t-perf'},{l:'low-latency',v:'"low-latency"',on:true,c:'t-perf'},{l:'high throughput',v:'"high throughput"',on:true,c:'t-perf'},{l:'high-throughput',v:'"high-throughput"',on:false,c:'t-perf'},{l:'ultra-low latency',v:'"ultra-low latency"',on:false,c:'t-perf'},{l:'HFT',v:'HFT',on:false,c:'t-perf'},{l:'nanosecond',v:'nanosecond*',on:false,c:'t-perf'},{l:'microsecond',v:'microsecond*',on:false,c:'t-perf'},{l:'sub-millisecond',v:'"sub-millisecond"',on:false,c:'t-perf'},{l:'tick-to-trade',v:'"tick-to-trade"',on:false,c:'t-perf'},{l:'CPU affinity',v:'"CPU affinity"',on:false,c:'t-perf'},{l:'kernel bypass',v:'"kernel bypass"',on:false,c:'t-perf'},{l:'DPDK',v:'DPDK',on:false,c:'t-perf'},{l:'RDMA',v:'RDMA',on:false,c:'t-perf'},{l:'cache-friendly',v:'"cache-friendly"',on:false,c:'t-perf'},{l:'false sharing',v:'"false sharing"',on:false,c:'t-perf'},{l:'cache line',v:'"cache line"',on:false,c:'t-perf'},{l:'JIT',v:'JIT',on:false,c:'t-perf'},{l:'JVM warmup',v:'"JVM warmup"',on:false,c:'t-perf'},{l:'JMH',v:'JMH',on:false,c:'t-perf'},{l:'async-profiler',v:'"async-profiler"',on:false,c:'t-perf'},{l:'benchmarking',v:'benchmarking',on:false,c:'t-perf'},
+      ]},
+      {key:'title',label:'Job Title',req:false,tokens:[
+        {l:'Java Developer',v:'"Java Developer"',on:true,c:'t-neutral'},{l:'Java Engineer',v:'"Java Engineer"',on:true,c:'t-neutral'},{l:'Backend Engineer',v:'"Backend Engineer"',on:true,c:'t-neutral'},{l:'Backend Developer',v:'"Backend Developer"',on:false,c:'t-neutral'},{l:'Software Engineer',v:'"Software Engineer"',on:false,c:'t-neutral'},{l:'Quantitative Developer',v:'"Quantitative Developer"',on:false,c:'t-neutral'},{l:'Quant Dev',v:'"Quant Dev"',on:false,c:'t-neutral'},{l:'Low Latency Developer',v:'"Low Latency Developer"',on:false,c:'t-neutral'},{l:'Low Latency Engineer',v:'"Low Latency Engineer"',on:false,c:'t-neutral'},
+      ]},
+    ]
+  },
+  cpp:{name:'C++',dot:'#f472b6',cc:'cpp',desc:'HFT, systems programming, ultra-low latency, FPGA',
+    sections:[
+      {key:'lang',label:'Language & Standards',req:true,tokens:[
+        {l:'C++',v:'"C++"',on:true,c:'t-cpp'},{l:'C++14',v:'"C++14"',on:false,c:'t-cpp'},{l:'C++17',v:'"C++17"',on:false,c:'t-cpp'},{l:'C++20',v:'"C++20"',on:false,c:'t-cpp'},{l:'C++23',v:'"C++23"',on:false,c:'t-cpp'},{l:'modern C++',v:'"modern C++"',on:false,c:'t-cpp'},
+      ]},
+      {key:'conc',label:'Concurrency & Memory',req:true,sub:[
+        {label:'Threading',tokens:[
+          {l:'multithreading',v:'multithreading',on:true,c:'t-thread'},{l:'multi-threaded',v:'"multi-threaded"',on:true,c:'t-thread'},{l:'single-threaded',v:'"single-threaded"',on:false,c:'t-thread'},{l:'lock-free',v:'"lock-free"',on:true,c:'t-thread'},{l:'wait-free',v:'"wait-free"',on:false,c:'t-thread'},{l:'std::atomic',v:'"std::atomic"',on:false,c:'t-thread'},{l:'pthread',v:'pthread',on:false,c:'t-thread'},
+        ]},
+        {label:'Memory & sequencing',tokens:[
+          {l:'sequencer',v:'sequencer',on:true,c:'t-thread'},{l:'ring buffer',v:'"ring buffer"',on:false,c:'t-thread'},{l:'RAII',v:'RAII',on:false,c:'t-thread'},{l:'smart pointers',v:'"smart pointers"',on:false,c:'t-thread'},{l:'memory pool',v:'"memory pool"',on:false,c:'t-thread'},{l:'custom allocator',v:'"custom allocator"',on:false,c:'t-thread'},{l:'busy-spin',v:'"busy-spin"',on:false,c:'t-thread'},
+        ]},
+      ]},
+      {key:'msg',label:'Messaging & Protocols',req:true,tokens:[
+        {l:'FIX',v:'FIX',on:true,c:'t-msg'},{l:'Aeron',v:'Aeron',on:true,c:'t-msg'},{l:'ZeroMQ',v:'ZeroMQ',on:false,c:'t-msg'},{l:'Solace',v:'Solace',on:false,c:'t-msg'},{l:'TIBCO RV',v:'"TIBCO RV"',on:false,c:'t-msg'},{l:'multicast',v:'multicast',on:false,c:'t-msg'},{l:'UDP',v:'UDP',on:false,c:'t-msg'},{l:'SBE',v:'SBE',on:false,c:'t-msg'},
+      ]},
+      {key:'perf',label:'Performance & HFT',req:true,tokens:[
+        {l:'low latency',v:'"low latency"',on:true,c:'t-perf'},{l:'low-latency',v:'"low-latency"',on:true,c:'t-perf'},{l:'ultra-low latency',v:'"ultra-low latency"',on:false,c:'t-perf'},{l:'HFT',v:'HFT',on:false,c:'t-perf'},{l:'nanosecond',v:'nanosecond*',on:false,c:'t-perf'},{l:'kernel bypass',v:'"kernel bypass"',on:false,c:'t-perf'},{l:'DPDK',v:'DPDK',on:false,c:'t-perf'},{l:'RDMA',v:'RDMA',on:false,c:'t-perf'},{l:'FPGA',v:'FPGA',on:false,c:'t-perf'},{l:'SIMD',v:'SIMD',on:false,c:'t-perf'},{l:'CPU affinity',v:'"CPU affinity"',on:false,c:'t-perf'},{l:'cache-friendly',v:'"cache-friendly"',on:false,c:'t-perf'},
+      ]},
+      {key:'title',label:'Job Title',req:false,tokens:[
+        {l:'C++ Developer',v:'"C++ Developer"',on:true,c:'t-neutral'},{l:'C++ Engineer',v:'"C++ Engineer"',on:true,c:'t-neutral'},{l:'Systems Engineer',v:'"Systems Engineer"',on:false,c:'t-neutral'},{l:'Low Latency Engineer',v:'"Low Latency Engineer"',on:false,c:'t-neutral'},{l:'Quantitative Developer',v:'"Quantitative Developer"',on:false,c:'t-neutral'},
+      ]},
+    ]
+  },
+  devops:{name:'Platform / DevOps',dot:'#38bdf8',cc:'devops',desc:'Cloud, Kubernetes, CI/CD, observability, SRE',
+    sections:[
+      {key:'cloud',label:'Cloud & Container',req:true,tokens:[
+        {l:'AWS',v:'AWS',on:true,c:'t-devops'},{l:'Azure',v:'Azure',on:false,c:'t-devops'},{l:'GCP',v:'GCP',on:false,c:'t-devops'},{l:'Kubernetes',v:'Kubernetes',on:true,c:'t-devops'},{l:'K8s',v:'K8s',on:false,c:'t-devops'},{l:'Docker',v:'Docker',on:true,c:'t-devops'},{l:'Terraform',v:'Terraform',on:false,c:'t-devops'},{l:'Helm',v:'Helm',on:false,c:'t-devops'},{l:'Istio',v:'Istio',on:false,c:'t-devops'},
+      ]},
+      {key:'cicd',label:'CI/CD & GitOps',req:true,tokens:[
+        {l:'CI/CD',v:'"CI/CD"',on:true,c:'t-devops'},{l:'GitOps',v:'GitOps',on:false,c:'t-devops'},{l:'ArgoCD',v:'ArgoCD',on:false,c:'t-devops'},{l:'Jenkins',v:'Jenkins',on:false,c:'t-devops'},{l:'GitHub Actions',v:'"GitHub Actions"',on:false,c:'t-devops'},{l:'Ansible',v:'Ansible',on:false,c:'t-devops'},
+      ]},
+      {key:'msg',label:'Messaging',req:true,tokens:[
+        {l:'Kafka',v:'Kafka',on:true,c:'t-msg'},{l:'Solace',v:'Solace',on:false,c:'t-msg'},{l:'RabbitMQ',v:'RabbitMQ',on:false,c:'t-msg'},{l:'IBM MQ',v:'"IBM MQ"',on:false,c:'t-msg'},{l:'TIBCO',v:'TIBCO',on:false,c:'t-msg'},{l:'Pulsar',v:'Pulsar',on:false,c:'t-msg'},
+      ]},
+      {key:'obs',label:'Observability',req:false,tokens:[
+        {l:'Prometheus',v:'Prometheus',on:false,c:'t-devops'},{l:'Grafana',v:'Grafana',on:false,c:'t-devops'},{l:'Datadog',v:'Datadog',on:false,c:'t-devops'},{l:'Splunk',v:'Splunk',on:false,c:'t-devops'},{l:'OpenTelemetry',v:'OpenTelemetry',on:false,c:'t-devops'},{l:'distributed tracing',v:'"distributed tracing"',on:false,c:'t-devops'},
+      ]},
+      {key:'title',label:'Job Title',req:false,tokens:[
+        {l:'Platform Engineer',v:'"Platform Engineer"',on:true,c:'t-neutral'},{l:'DevOps Engineer',v:'"DevOps Engineer"',on:true,c:'t-neutral'},{l:'SRE',v:'"Site Reliability Engineer"',on:false,c:'t-neutral'},{l:'Infrastructure Engineer',v:'"Infrastructure Engineer"',on:false,c:'t-neutral'},{l:'Cloud Engineer',v:'"Cloud Engineer"',on:false,c:'t-neutral'},
+      ]},
+    ]
+  },
+  ui:{name:'UI / Frontend',dot:'#4fffb0',cc:'ui',desc:'React, TypeScript, ag-Grid, real-time streaming UIs',
+    sections:[
+      {key:'fw',label:'Framework & Language',req:true,tokens:[
+        {l:'React',v:'"React"',on:true,c:'t-ui'},{l:'React.js',v:'"React.js"',on:true,c:'t-ui'},{l:'ReactJS',v:'ReactJS',on:false,c:'t-ui'},{l:'TypeScript',v:'TypeScript',on:true,c:'t-ui'},{l:'JavaScript',v:'JavaScript',on:false,c:'t-ui'},
+      ]},
+      {key:'state',label:'State Management',req:true,tokens:[
+        {l:'Recoil',v:'Recoil',on:true,c:'t-ui'},{l:'Jotai',v:'Jotai',on:true,c:'t-ui'},{l:'Zedux',v:'Zedux',on:false,c:'t-ui'},{l:'Redux',v:'Redux',on:false,c:'t-ui'},{l:'Redux Toolkit',v:'"Redux Toolkit"',on:false,c:'t-ui'},{l:'Zustand',v:'Zustand',on:false,c:'t-ui'},{l:'atomic state',v:'"atomic state"',on:false,c:'t-ui'},
+      ]},
+      {key:'rt',label:'Real-time & Streaming',req:true,tokens:[
+        {l:'WebSocket',v:'WebSocket*',on:true,c:'t-msg'},{l:'socket streaming',v:'"socket streaming"',on:true,c:'t-msg'},{l:'real-time',v:'"real-time"',on:true,c:'t-msg'},{l:'real time',v:'"real time"',on:false,c:'t-msg'},{l:'streaming data',v:'"streaming data"',on:false,c:'t-msg'},{l:'SSE',v:'SSE',on:false,c:'t-msg'},{l:'tick data',v:'"tick data"',on:false,c:'t-msg'},
+      ]},
+      {key:'grid',label:'Data Grid & Platform',req:false,tokens:[
+        {l:'AG Grid',v:'"AG Grid"',on:true,c:'t-ui'},{l:'ag-Grid',v:'"ag-Grid"',on:false,c:'t-ui'},{l:'OpenFin',v:'OpenFin',on:false,c:'t-ui'},{l:'Electron',v:'Electron',on:false,c:'t-ui'},{l:'MUI',v:'MUI',on:false,c:'t-ui'},
